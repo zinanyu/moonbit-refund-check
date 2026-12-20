@@ -1,0 +1,4 @@
+event_id,order_id,kind,amount,original_id,occurred_at
+P-01,X,PAY,49.99,,2026-03-01 08:15:30
+P-01,X,PAY,39.99,,2026-03-01 08:15:30
+R-01,X,REFUND,20,P-01,2026-03-02 11:05:10
