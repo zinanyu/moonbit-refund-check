@@ -1,0 +1,12 @@
+_build/
+target/
+.mooncakes/
+node_modules/
+*.local.*
+private/
+*.csv
+!examples/*.csv
+!tests/fixtures/*.csv
+.env
+.env.*
+.DS_Store
