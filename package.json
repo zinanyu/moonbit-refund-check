@@ -1,0 +1,12 @@
+{
+  "name": "moonbit-refund-check",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "build": "moon build --release --target js",
+    "test": "moon test --target js && moon test --target wasm-gc && npm run build && node --test tests/*.test.mjs",
+    "audit": "node tools/check.mjs"
+  }
+}
