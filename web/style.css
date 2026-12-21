@@ -107,6 +107,18 @@ dialog .actions{flex-wrap:wrap}
 .sr{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
 [hidden]{display:none!important}
 body.dragging .source{outline:3px dashed var(--accent);outline-offset:3px}
+/* Keep the last action visible between the stacked and full-width layouts. */
+@media (min-width:781px) and (max-width:940px){
+  table{min-width:0;table-layout:fixed}
+  th,td{padding-inline:6px}
+  td:first-child,th:first-child{width:59px;padding-left:12px}
+  th:nth-child(2){width:94px}
+  th:nth-child(3){width:120px}
+  th:nth-child(4){width:48px}
+  th:nth-child(5){width:146px}
+  th:last-child,td:last-child{width:61px;padding-right:10px}
+  .filters{gap:16px;padding-inline:12px}
+}
 @media(max-width:780px){
   .wrap{width:94vw}.line{height:60px}.tools{gap:8px}.privacy{font-size:12px}
   .lead,.source,.toolbar{align-items:stretch;flex-direction:column;gap:14px}
@@ -131,4 +143,10 @@ body.dragging .source{outline:3px dashed var(--accent);outline-offset:3px}
   td:nth-child(6){grid-area:3/1/4/4}td:last-child{grid-area:2/3}
   dialog{padding:17px}footer{font-size:12px}
 }
+@media(max-width:700px){
+  .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 4px;padding:3px 7px}
+  .filters button{height:41px;gap:4px}
+  .filters button span{padding-inline:4px}
+}
 @media(max-width:390px){.tools .privacy{display:none}.sourceControls select{margin:0}.toolbar .actions{gap:5px}.toolbar button{padding:0 9px}}
+@media(max-width:370px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
