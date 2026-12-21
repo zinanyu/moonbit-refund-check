@@ -4,19 +4,55 @@
 
 项目面向需要核对收退流水的人。输入一份脱敏 CSV，结果保留物理起始行号和关联行。没有登录、支付接口或自动退款动作。
 
-## 运行一次
+## 在本机试用
+
+拿到 `refund-check.html` 后，用支持现代 JavaScript 的浏览器打开它，无需启动服务器。首次加载显示带有「虚构示例」标记的门店流水。点击「切换示例」可重现开头的 100 元案例。从「使用说明」下载六列样例，脱敏后按相同格式准备自己的 CSV。
+
+### 从源码生成单文件页面
 
 安装 [MoonBit 工具链](https://www.moonbitlang.com/download/) 和 Node.js 22.13 或更高版本。在仓库根目录执行以下命令。核心仅使用 MoonBit 标准库，无需安装 npm 依赖。
+
+```sh
+moon build --target js --release
+node tools/pack.mjs
+```
+
+打开 `_build/offline/refund-check.html`。首次构建需要完整的 SDK，包括标准库的 NOTICE 和 LICENSE。自定义安装位置时，可将环境变量 `MOON_TOOLCHAIN_ROOT` 指向含 `lib/core` 的 SDK 根目录。页面内嵌四份虚构样例、编译后的 MoonBit 核心和许可文本。打包过程会打印单文件的 SHA-256。
+
+### 快速验收
+
+1. 默认门店样例有 12 行，支付 1,472.80 元，计入退款 50.00 元，净额小计 1,422.80 元。7 行需留意，其中 2 行已计入。
+2. 在「暂缓计入」中搜索 `P1003`。第 8 行与第 10 行退款合计 80.01 元，超过第 9 行原支付 0.01 元。打开第 8 行详情，沿关联行回到第 9 行。两笔退款都暂缓。
+3. 关闭同单同额提示窗口，复核数从 2 变为 0，净额保持不变。恢复为 2 分钟，导出「需留意记录」可得到表头和 7 行数据。导出不受搜索条件及分页影响。
+4. 切换至「分两次部分退款」，确认 4 行中有 3 行计入、1 行重复，净额为 50.00 元。清空后没有上一份文件的汇总。
+
+### 命令行批处理
+
+在完成上述构建后，执行以下命令。第一条返回 JSON，第二条将需要人工核对的行以 CSV 写到标准输出。
+
+```sh
+node tools/check.mjs examples/clean.csv
+node tools/check.mjs examples/shop.csv --window 120 --format issues
+```
+
+`--format` 支持 `json`、`csv` 和 `issues`。退出码 0 表示通过，1 表示存在需留意的记录，2 表示参数、文件或表结构错误。第二条示范命令预期返回 1。不要将标准输出重定向到输入文件本身。
+
+### 自动化验证
+
+在全新检出的仓库里，安装好工具链后执行 `npm test`，也可以直接执行以下等价命令，无需 npm。
 
 ```sh
 moon check --target js --deny-warn
 moon test --target js
 moon test --target wasm-gc
-moon build --target js --release
-node --input-type=module -e "import {readFileSync} from 'node:fs'; import {audit_csv} from './_build/js/release/build/refund_check.js'; console.log(JSON.parse(audit_csv(readFileSync('examples/partial.csv','utf8'),120)).summary)"
+moon build --release --target js
+node tools/pack.mjs
+node --test tests/check.test.mjs tests/offline.test.mjs
 ```
 
-最后一条命令应显示 4 条输入、3 条计入、1 条重复，支付 100.00 元，退款 50.00 元，净额 50.00 元。
+验证包括 400 次确定性换序、50,000 行的大金额合计、单订单 20,000 笔同额支付、损坏输入和离线脚本比对。离线脚本测试在 Node 里运行打包后的 Worker 代码。浏览器的布局和下载行为请按前面的步骤另行验证。
+
+### 其他样例
 
 | 样例 | 要核对的问题 | 预期结果 |
 | --- | --- | --- |
@@ -25,7 +61,7 @@ node --input-type=module -e "import {readFileSync} from 'node:fs'; import {audit
 | [conflict.csv](examples/conflict.csv) | 支付号相同而金额冲突 | 两笔冲突和一笔关联退款均暂缓 |
 | [shop.csv](examples/shop.csv) | 跨月、近时同额、乱序、超退和错单 | 12 行中 7 行计入，其中 2 行需复核。另有 4 行暂缓、1 行跳过 |
 
-## 两个接口
+## MoonBit 接口
 
 - `audit_csv(source, window_seconds)` 返回 JSON 文本。成功时 `error` 为 null，包含 `summary` 和按输入顺序排列的 `records`。若表结构损坏，`error` 给出原因和行号，`summary` 为 null，`records` 为空。
 - `review_csv(source, window_seconds, issues_only)` 输出带 BOM 的 CSV。第三个参数为 true 时保留待复核、暂缓和重复的记录。表结构损坏时返回空字符串。文本型编号和可能被当作公式的原值带有保护前缀。
