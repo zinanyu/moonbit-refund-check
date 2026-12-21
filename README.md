@@ -71,6 +71,8 @@ node tests/ledgers.mjs
 
 详见[字段与复核方法](docs/format.md)和[设计决策](docs/decisions.md)。
 
+要在另一个 MoonBit 项目调用这两个函数，可按[本地模块导入示例](docs/local-import.md)从打包产物运行同一份虚构流水，在 JavaScript 和 Wasm GC 下比较净额与重复行。当前采用本地工作区解析依赖。
+
 ## 要解决的问题
 
 - 同一流水重复导入，怎样只计算一次，又能证明排除了哪一行？
